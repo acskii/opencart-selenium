@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import utils.EnvironmentConfig;
 
 /**
  * OpenCart Product Search page.
@@ -28,8 +29,7 @@ import java.util.List;
  */
 public class SearchPage extends BasePage {
 
-    private static final String BASE_URL    = "http://localhost/opencart-4.1.0.4/upload/";
-    private static final String SEARCH_URL  = BASE_URL + "index.php?route=product/search";
+    private static final String SEARCH_URL  = EnvironmentConfig.route("product/search");
     private static final Duration DEFAULT_WAIT = Duration.ofSeconds(10);
 
     // Standard OpenCart 4 product listing container
@@ -63,7 +63,7 @@ public class SearchPage extends BasePage {
     }
 
     public void navigateToHome() {
-        navigateTo(BASE_URL);
+        navigateTo(EnvironmentConfig.getBaseUrl());
         waitHelper.customWait(300);
     }
 

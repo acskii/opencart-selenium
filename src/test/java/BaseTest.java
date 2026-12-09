@@ -1,9 +1,16 @@
 import io.github.bonigarcia.wdm.WebDriverManager;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
+import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
-import org.testng.annotations.AfterSuite;
-import org.testng.annotations.BeforeSuite;
+import org.testng.annotations.AfterTest;
+import org.testng.annotations.BeforeTest;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
+import utils.EnvironmentConfig;
 import utils.LogWriter;
 
 import java.time.Duration;
@@ -84,26 +91,33 @@ public class BaseTest {
      *
      * @throws Exception if there is an error in the initial configuration
      */
-    @BeforeSuite
-    public void setup() {
-        // STEP 2: Configure ChromeDriver automatically
-        // WebDriverManager downloads and configures the driver compatible with the installed Chrome
-        WebDriverManager.chromedriver().setup();
+    @BeforeTest
+    @Parameters({"browser", "baseUrl"})
+    public void setup(@Optional("chrome") String browser,
+                      @Optional("") String baseUrl) {
+        if (baseUrl != null && !baseUrl.trim().isEmpty()) {
+            System.setProperty("baseUrl", baseUrl);
+        }
 
-        // STEP 3: Configure Chrome browser options
-        ChromeOptions options = new ChromeOptions();
-
-        // Maximize window on start (better for element visualization)
-        options.addArguments("--start-maximized");
-
-        // Disable browser notifications (avoids annoying pop-ups)
-        options.addArguments("--disable-notifications");
-
-        // Disable pop-up blocking (some tests may require pop-ups)
-        options.addArguments("--disable-popup-blocking");
-
-        // STEP 4: Create WebDriver instance with the configured options
-        driver = new ChromeDriver(options);
+        String normalizedBrowser = browser == null ? "chrome" : browser.trim().toLowerCase();
+        if ("firefox".equals(normalizedBrowser)) {
+            WebDriverManager.firefoxdriver().setup();
+            FirefoxOptions options = new FirefoxOptions();
+            options.addArguments("--width=1920", "--height=1080");
+            driver = new FirefoxDriver(options);
+        } else if ("edge".equals(normalizedBrowser)) {
+            WebDriverManager.edgedriver().setup();
+            EdgeOptions options = new EdgeOptions();
+            options.addArguments("--start-maximized", "--disable-notifications");
+            driver = new EdgeDriver(options);
+        } else {
+            WebDriverManager.chromedriver().setup();
+            ChromeOptions options = new ChromeOptions();
+            options.addArguments("--start-maximized");
+            options.addArguments("--disable-notifications");
+            options.addArguments("--disable-popup-blocking");
+            driver = new ChromeDriver(options);
+        }
 
         // STEP 5: Configure global timeouts
 
@@ -121,8 +135,8 @@ public class BaseTest {
 
         // Record initial information in the log
         logWriter.logMessage("=== START OF TEST EXECUTION ===");
-        logWriter.logMessage("Browser: Chrome");
-        logWriter.logMessage("Base URL: https://opencart.abstracta.us/");
+        logWriter.logMessage("Browser: " + normalizedBrowser);
+        logWriter.logMessage("Base URL: " + EnvironmentConfig.getBaseUrl());
     }
 
     /**
@@ -142,7 +156,7 @@ public class BaseTest {
      *
      * @throws Exception if there is an error closing resources (non-critical)
      */
-    @AfterSuite
+    @AfterTest
     public void tearDown() {
         // STEP 1: Close the logging system
         if (logWriter != null) {

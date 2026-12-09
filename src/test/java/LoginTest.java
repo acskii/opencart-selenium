@@ -8,6 +8,7 @@ import org.testng.asserts.SoftAssert;
 import pages.LoginPage;
 import pages.RegisterPage;
 import utils.ExcelReader;
+import utils.EnvironmentConfig;
 
 import java.time.Duration;
 import java.util.List;
@@ -385,7 +386,7 @@ public class LoginTest extends BaseTest {
                 "Pre-condition: must be able to log in");
 
         loginPage.navigateTo(
-                "http://localhost/opencart-4.1.0.4/upload/index.php?route=account/account");
+                EnvironmentConfig.route("account/account"));
 
         loginPage.logout();
         Assert.assertFalse(loginPage.isUserLoggedIn(),
@@ -490,7 +491,7 @@ public class LoginTest extends BaseTest {
 
         // Anonymous visit to protected URL must redirect to login
         loginPage.navigateTo(
-                "http://localhost/opencart-4.1.0.4/upload/index.php?route=account/order");
+                EnvironmentConfig.route("account/order"));
         Assert.assertTrue(loginPage.getCurrentUrl().contains("account/login"),
                 "Anonymous access to account/order must redirect to login, was: "
                         + loginPage.getCurrentUrl());

@@ -8,6 +8,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import utils.EnvironmentConfig;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -18,9 +19,8 @@ import java.util.List;
  */
 public class LoginPage extends BasePage {
 
-    private static final String BASE_URL      = "http://localhost/opencart-4.1.0.4/upload/";
-    private static final String LOGIN_URL     = BASE_URL + "index.php?route=account/login";
-    private static final String REGISTER_URL  = BASE_URL + "index.php?route=account/register";
+    private static final String LOGIN_URL     = EnvironmentConfig.route("account/login");
+    private static final String REGISTER_URL  = EnvironmentConfig.route("account/register");
     private static final Duration DEFAULT_WAIT = Duration.ofSeconds(10);
 
     private static final By LOGOUT_LINK   = By.linkText("Logout");
@@ -212,9 +212,9 @@ public class LoginPage extends BasePage {
         try {
             if (!isUserLoggedIn()) return;
             try { clickLogoutFromDropdown(); }
-            catch (Exception e) { navigateTo(BASE_URL + "index.php?route=account/logout"); }
+            catch (Exception e) {             navigateTo(EnvironmentConfig.route("account/logout")); }
             try { driver.manage().deleteAllCookies(); } catch (Exception ignored) {}
-            navigateTo(BASE_URL);
+            navigateTo(EnvironmentConfig.getBaseUrl());
         } catch (Exception e) {
             try { driver.manage().deleteAllCookies(); } catch (Exception ignored) {}
         }

@@ -5,14 +5,14 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
+import utils.EnvironmentConfig;
 
 import java.util.List;
 
 public class RegisterPage extends BasePage {
 
-    private static final String BASE_URL       = "http://localhost/opencart-4.1.0.4/upload/";
-    private static final String REGISTER_URL   = BASE_URL + "index.php?route=account/register";
-    private static final String NEWSLETTER_URL = BASE_URL + "index.php?route=account/newsletter";
+    private static final String REGISTER_URL   = EnvironmentConfig.route("account/register");
+    private static final String NEWSLETTER_URL = EnvironmentConfig.route("account/newsletter");
 
     @FindBy(name = "firstname")        private WebElement firstNameInput;
     @FindBy(name = "lastname")         private WebElement lastNameInput;
@@ -376,7 +376,7 @@ public class RegisterPage extends BasePage {
                 }
                 if (leftSuccess) { System.out.println("✓ Left success page"); return; }
             }
-            navigateTo(BASE_URL);
+            navigateTo(EnvironmentConfig.getBaseUrl());
         } catch (Exception e) {
             System.out.println("⚠ Error leaving success page: " + e.getMessage());
         }
@@ -430,7 +430,7 @@ public class RegisterPage extends BasePage {
 
     private void ensureAtHome() {
         if (!getCurrentUrl().contains("opencart-4.1.0.4/upload/")) {
-            navigateTo(BASE_URL);
+            navigateTo(EnvironmentConfig.getBaseUrl());
             waitHelper.customWait(300);
         }
     }

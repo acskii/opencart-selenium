@@ -9,6 +9,7 @@ import pages.LoginPage;
 import pages.RegisterPage;
 import utils.ExcelReader;
 import utils.WaitHelper;
+import utils.EnvironmentConfig;
 
 import java.util.List;
 import java.util.Map;
@@ -485,7 +486,7 @@ public class RegisterTest extends BaseTest {
         if (registered) {
             logWriter.logMessage("Navigating to account edit page to inspect rendering...");
             registerPage.navigateTo(
-                    "http://localhost/opencart-4.1.0.4/upload/index.php?route=account/edit");
+                    EnvironmentConfig.route("account/edit"));
             waitHelper.customWait(800);
 
             String bodyText = driver.findElement(By.tagName("body")).getText();
